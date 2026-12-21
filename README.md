@@ -32,6 +32,7 @@ No script changes the working directory or uses absolute paths.
 ```
 R/             functions for the k-MP and k-MNB distributions
 data/          the data sets analysed in the paper
+figures/       illustrative figures of Section 1
 examples/      the applications of Section 5
 simulations/   the simulation studies of Section 4 and their figures
 tests/         reproducibility test of Tables 9, 11 and 13
@@ -48,6 +49,12 @@ output/        results of the runs used in the revised paper
 The scripts load only the function definitions of these files. The examples at
 the end of each file are inside `if (FALSE) { ... }` and are meant to be run
 line by line.
+
+### `figures/`
+
+| Script | Paper | Contents |
+|---|---|---|
+| `fig1_bimodal.R` | Figure 1 | Frequency distribution of an artificial bimodal count data set, with a value `k` between the modes whose frequency is lower than expected. |
 
 ### `examples/` – applications (Section 5)
 
