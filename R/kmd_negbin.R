@@ -23,8 +23,6 @@
 ##   p < 1 : k-inflação | p = 1 : NB | p > 1 : k-deflação
 ###############################################################################
 
-rm(list=ls(all=TRUE))
-setwd("C:\\Marinho\\Trabalho\\Orientacoes\\k_MPS\\Programa")
 
 ## ---------------------------------------------------------------------------
 ## 1. Funções da distribuição
@@ -339,11 +337,12 @@ fit_kmnb <- function(y, k_grid = sort(unique(y)), plot = TRUE, phi_max = 1e6) {
 ###############################################################################
 ## 7. Exemplos com dados simulados
 ###############################################################################
+## Examples with simulated data: run manually, line by line.
+if (FALSE) {
 set.seed(2026)
 
 ## (a) 6-inflação: mu = 4, phi = 3, p = 0.7  (0 < p < 1)
 y1   <- rkmnb(n = 300, mu = 4, phi = 3, k = 6, p = 0.7)
-x11()
 fit1 <- fit_kmnb(y1)
 fit1$estimativas
 fit1$tipo
@@ -358,7 +357,6 @@ with(fit1$perfil, c(Ed = k[which.min(Ed)], KL = k[which.min(KL)],
 ## (b) 3-deflação: mu = 4, phi = 3, p = 1.12
 ##     (1 < p < 1/(1 - dnbinom(3, size = 3, mu = 4)) ≈ 1.172)
 y2   <- rkmnb(n = 300, mu = 4, phi = 3, k = 3, p = 1.12)
-x11()
 fit2 <- fit_kmnb(y2, k_grid = 0:15)
 fit2$estimativas
 fit2$tipo
@@ -368,3 +366,4 @@ fit2$comparacao
 ## k pelas medidas de evidência da Seção 3.1 (menor valor = melhor)
 with(fit2$perfil, c(Ed = k[which.min(Ed)], KL = k[which.min(KL)],
                     SKL = k[which.min(SKL)]))
+}

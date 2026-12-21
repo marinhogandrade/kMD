@@ -1,0 +1,123 @@
+###############################################################################
+## Reproducibility test for the applications of
+## "Modeling Count Data by k-Modified Distributions" (Applied Sciences).
+##
+## Refits every candidate k for the three applications and checks the
+## profile log-likelihoods, ML estimates (mu, phi, p), Bonferroni-adjusted
+## intervals for p, and AIC against the values printed in Tables 9, 11 and 13.
+## Base R only (tested with R 4.5). Run from the repository root:   Rscript tests/test_tables.R
+## The script stops with an error if any value differs from the table by more
+## than the rounding tolerance (half a unit in the last printed digit).
+###############################################################################
+
+## ---------------------------------------------------------------------------
+## Generic k-MD fit (hurdle parameterization, Theorem 3.1)
+## ---------------------------------------------------------------------------
+fit_kmd <- function(j, nj, k, dens, start, lower_bound = NULL) {
+  n <- sum(nj); nk <- sum(nj[j == k]); om <- (n - nk) / n
+  nll <- function(par) {
+    th <- exp(par)
+    pk <- dens(k, th); if (pk >= 1) return(1e10)
+    -( -(n - nk) * log1p(-pk) + sum(nj[j != k] * log(dens(j[j != k], th))) )
+  }
+  if (length(start) == 1) {
+    o <- optimize(function(l) nll(l), c(log(start) - 8, log(start) + 5), tol = 1e-12)
+    par <- o$minimum; val <- o$objective
+  } else {
+    o <- optim(log(start), nll, method = "BFGS", control = list(reltol = 1e-14, maxit = 1000))
+    o <- optim(o$par, nll, method = "Nelder-Mead", control = list(reltol = 1e-15, maxit = 5000))
+    par <- o$par; val <- o$value
+  }
+  th <- exp(par)
+  ## observed information on the natural scale of theta
+  nll_nat <- function(t) nll(log(t))
+  H <- optimHess(th, nll_nat)
+  V <- solve(H)
+  pk <- dens(k, th); p <- om / (1 - pk)
+  ## delta method for p = omega / (1 - pi_k(theta))
+  eps <- 1e-6 * th
+  grad_pk <- sapply(seq_along(th), function(i) { e <- replace(numeric(length(th)), i, eps[i])
+    (dens(k, th + e) - dens(k, th - e)) / (2 * eps[i]) })
+  dp_dth <- om * grad_pk / (1 - pk)^2
+  var_p <- (om * (1 - om) / n) / (1 - pk)^2 + drop(t(dp_dth) %*% V %*% dp_dth)
+  lp <- (if (nk > 0) nk * log(1 - om) else 0) + (n - nk) * log(om) - val
+  list(k = k, lp = lp, theta = th, se = sqrt(diag(V)), p = p, se_p = sqrt(var_p), pmax = 1 / (1 - pk))
+}
+fit_base <- function(j, nj, dens, start) {
+  nll <- function(par) -sum(nj * log(dens(j, exp(par))))
+  if (length(start) == 1) { o <- optimize(nll, c(log(start) - 8, log(start) + 5), tol = 1e-12); ll <- -o$objective
+  } else { o <- optim(log(start), nll, method = "BFGS", control = list(reltol = 1e-14)); ll <- -o$value }
+  ll
+}
+
+check <- function(label, got, want, digits) {
+  tol <- 0.5 * 10^(-digits) + 1e-9
+  bad <- abs(got - want) > tol
+  if (any(bad)) stop(sprintf("%s: got %s, table %s", label,
+                             paste(round(got[bad], digits), collapse = ", "), paste(want[bad], collapse = ", ")))
+  invisible(TRUE)
+}
+
+run_example <- function(name, j, nj, dens, start, nparam, tab) {
+  n <- sum(nj); delta <- length(j); zB <- qnorm(1 - 0.05 / (2 * delta))
+  l0 <- fit_base(j, nj, dens, start)
+  check(paste(name, "baseline log-likelihood"), l0, tab$l0, 2)
+  for (r in seq_len(nrow(tab$rows))) {
+    k <- tab$rows$k[r]; f <- fit_kmd(j, nj, k, dens, start)
+    lab <- sprintf("%s, k = %d", name, k)
+    check(paste(lab, "lp"), f$lp, tab$rows$lp[r], 2)
+    check(paste(lab, "mu"), f$theta[1], tab$rows$mu[r], 2)
+    if (nparam == 2) check(paste(lab, "phi"), f$theta[2], tab$rows$phi[r], 2)
+    check(paste(lab, "p"), f$p, tab$rows$p[r], 2)
+    check(paste(lab, "Bonferroni lower"), max(0, f$p - zB * f$se_p), tab$rows$pB_lo[r], 2)
+    check(paste(lab, "Bonferroni upper"), min(f$pmax, f$p + zB * f$se_p), tab$rows$pB_up[r], 2)
+    check(paste(lab, "AIC"), -2 * f$lp + 2 * (nparam + 1), tab$rows$AIC[r], 2)
+    check(paste(lab, "BIC"), -2 * f$lp + (nparam + 1) * log(n), tab$rows$BIC[r], 2)
+  }
+  cat(sprintf("%-32s OK (%d candidates)\n", name, nrow(tab$rows)))
+}
+
+## ---------------------------------------------------------------------------
+## Example 1: urinary tract infections, k-MP (Table 9)
+## ---------------------------------------------------------------------------
+run_example("Example 1 (k-MP, Table 9)", 0:3, c(81, 9, 7, 1),
+  dens = function(y, th) dpois(y, th[1]), start = 0.3, nparam = 1,
+  tab = list(l0 = -67.14, rows = data.frame(
+    k = 0:3, lp = c(-61.02, -60.09, -62.54, -66.36), mu = c(0.92, 0.41, 0.15, 0.24),
+    p = c(0.29, 1.25, 0.94, 0.99), pB_lo = c(0.08, 1.09, 0.87, 0.97), pB_up = c(0.50, 1.38, 1.00, 1.00),
+    AIC = c(126.04, 124.18, 129.08, 136.72), BIC = c(131.21, 129.35, 134.25, 141.89))))
+
+## ---------------------------------------------------------------------------
+## Example 2: USD/BRL runs, k-MG (Table 11), rebuilt from the raw series
+## ---------------------------------------------------------------------------
+d <- read.csv("data/USD_BRL_investing_2019-01-02_2020-03-31.csv")
+d$date <- as.Date(d$date); d <- d[order(d$date), ]; d <- d[d$date <= as.Date("2020-03-27"), ]
+R <- diff(d$close) / head(d$close, -1) * 100
+s <- R[R != 0] > 0
+y <- integer(0); cnt <- 0L
+for (u in s) if (u) { y <- c(y, cnt); cnt <- 0L } else cnt <- cnt + 1L
+stopifnot(cnt == 0L)                                  # no censored final run
+nj2 <- tabulate(y + 1); j2 <- seq_along(nj2) - 1
+stopifnot(identical(as.integer(nj2), c(79L, 53L, 27L, 5L, 1L, 4L)))   # Table 10
+run_example("Example 2 (k-MG, Table 11)", j2, nj2,
+  dens = function(y, th) dgeom(y, prob = 1 / (1 + th[1])), start = 0.9, nparam = 1,
+  tab = list(l0 = -217.50, rows = data.frame(
+    k = 0:5, lp = c(-213.99, -215.68, -215.80, -216.21, -215.50, -216.49),
+    mu = c(0.62, 0.85, 0.80, 0.93, 0.93, 0.81), p = c(1.39, 0.91, 0.94, 1.03, 1.02, 0.99),
+    pB_lo = c(0.92, 0.79, 0.86, 0.99, 1.00, 0.95), pB_up = c(1.85, 1.04, 1.03, 1.06, 1.03, 1.01),
+    AIC = c(431.98, 435.36, 435.60, 436.42, 435.01, 436.98),
+    BIC = c(438.24, 441.62, 441.86, 442.68, 441.27, 443.24))))
+
+## ---------------------------------------------------------------------------
+## Example 3: DMFT index, k-MNB (Table 13)
+## ---------------------------------------------------------------------------
+dm <- read.csv("data/DMFT_Iran_1991_frequencies.csv")
+run_example("Example 3 (k-MNB, Table 13)", dm$y, dm$f,
+  dens = function(y, th) dnbinom(y, size = th[2], mu = th[1]), start = c(1.6, 0.3), nparam = 2,
+  tab = list(l0 = -1646.62, rows = data.frame(
+    k = c(0, 1, 4), lp = c(-1581.77, -1599.25, -1625.48), mu = c(3.93, 1.53, 1.49),
+    phi = c(3.31, 0.37, 0.22), p = c(0.41, 1.13, 0.96), pB_lo = c(0.35, 1.10, 0.93),
+    pB_up = c(0.46, 1.17, 0.98), AIC = c(3169.54, 3204.49, 3256.96),
+    BIC = c(3184.40, 3219.35, 3271.81))))
+
+cat("All checked values agree with Tables 9, 11 and 13.\n")

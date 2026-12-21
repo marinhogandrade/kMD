@@ -31,13 +31,15 @@
 ##   - estudo2_resultados.rds   : tudo, inclusive as réplicas
 ###############################################################################
 
-rm(list = ls(all = TRUE))
-setwd("C:\\Marinho\\Trabalho\\Orientacoes\\k_MPS\\Programa")
+## Run from the root of the repository, e.g.  Rscript simulations/study2_wald.R
+## Outputs are written to output/.
+dir.create("output", showWarnings = FALSE)
 
 ## ===========================================================================
 ## CONFIGURAÇÃO
 ## ===========================================================================
 L         <- 500               # réplicas por cenário (p.ex., 20 para teste rápido)
+if (nzchar(Sys.getenv("KMD_L"))) L <- as.integer(Sys.getenv("KMD_L"))  # quick test: KMD_L=20
 semente   <- 2026
 N_GRID    <- c(200, 500)
 MU_GRID   <- c(0.5, 2.0, 5.0)
@@ -72,8 +74,8 @@ carregar_funcoes <- function(arquivo, encoding = "UTF-8", envir = globalenv()) {
   invisible(vapply(ex[eh_funcao], function(e) as.character(e[[2]]), ""))
 }
 ## Se os acentos dos arquivos derem problema, troque para encoding = "latin1".
-print(carregar_funcoes("kmd_poisson.R"))
-print(carregar_funcoes("kmd_negbin.R"))
+print(carregar_funcoes(file.path("R", "kmd_poisson.R")))
+print(carregar_funcoes(file.path("R", "kmd_negbin.R")))
 
 ## Garante que a versão corrigida de kmd_negbin.R foi carregada
 if (!any(grepl("rcond", deparse(fit_kmnb_fixed_k))))
@@ -246,7 +248,7 @@ for (i in seq_len(nrow(cenarios))) {
                                    phi_lim_inf = PHI_LIM_INF,
                                    max_tent = MAX_TENT_FATOR * L)
   saveRDS(list(config = config, cenarios = cenarios, resultados = resultados),
-          "estudo2_resultados.rds")                              # salva parcial
+          file.path("output", "estudo2_resultados.rds"))                              # salva parcial
 }
 print(Sys.time() - t0)
 
@@ -263,15 +265,15 @@ stopifnot(all(diag$L_validas == L))                 # reposição completa
 cat("\n% favorável a H0: p = 1\n");  print(tab)
 cat("\nDiagnóstico\n");              print(diag)
 
-write.csv2(tab,  "estudo2_resultados.csv",  row.names = FALSE, na = "-")
-write.csv2(diag, "estudo2_diagnostico.csv", row.names = FALSE, na = "-")
+write.csv2(tab,  file.path("output", "estudo2_resultados.csv"),  row.names = FALSE, na = "-")
+write.csv2(diag, file.path("output", "estudo2_diagnostico.csv"), row.names = FALSE, na = "-")
 saveRDS(list(config = config, cenarios = cenarios, resultados = resultados,
-             tabela = tab, diagnostico = diag), "estudo2_resultados.rds")
+             tabela = tab, diagnostico = diag), file.path("output", "estudo2_resultados.rds"))
 
 ## ---------------------------------------------------------------------------
 ## 6. Tabela LaTeX (rótulo tab:study2), no formato da Seção 4.2
 ## ---------------------------------------------------------------------------
-gera_tabela_latex <- function(tab, arquivo = "tabela_estudo2.tex",
+gera_tabela_latex <- function(tab, arquivo = file.path("output", "tabela_estudo2.tex"),
                               n_grid = N_GRID, mu_grid = MU_GRID, phi = PHI) {
   fmt <- function(x) if (length(x) == 0 || is.na(x)) "--" else sprintf("%.2f", x)
   valores <- function(d, int, nn, m) {

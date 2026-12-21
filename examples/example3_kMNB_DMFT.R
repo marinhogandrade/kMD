@@ -1,12 +1,14 @@
 ###############################################################################
-## Ilustração 5.4 (k-MNB): índice CPOD (DMFT) de crianças de 12 anos no Irã (1991),
+## Example 3 (Section 5.3, Tables 12-13, Figures 10-11), k-MNB distribution:
+## índice CPOD (DMFT) de crianças de 12 anos no Irã (1991),
 ## n = 1045. Ajuste da k-MNB para os 18 valores observados, k_hat pela perfilada,
 ## ICs de Wald (informação observada + delta), IC de Bonferroni para p e
 ## TRV contra a NB. Usa as funções de kmd_negbin.R.
 ## Gera Fig_Profile_DMFT.eps e Fig_Fit_DMFT.eps.
 ###############################################################################
-rm(list = ls(all = TRUE))
-setwd("C:\\Marinho\\Trabalho\\Orientacoes\\k_MPS\\Programa")
+## Run from the root of the repository, e.g.  Rscript examples/example3_kMNB_DMFT.R
+## Outputs are written to output/.
+dir.create("output", showWarnings = FALSE)
 
 ## Carrega SOMENTE as funções de kmd_negbin.R
 carregar_funcoes <- function(arquivo, encoding = "UTF-8", envir = globalenv()) {
@@ -19,7 +21,7 @@ carregar_funcoes <- function(arquivo, encoding = "UTF-8", envir = globalenv()) {
   for (e in ex[eh_funcao]) eval(e, envir)
   invisible(vapply(ex[eh_funcao], function(e) as.character(e[[2]]), ""))
 }
-carregar_funcoes("kmd_negbin.R")
+carregar_funcoes(file.path("R", "kmd_negbin.R"))
 
 ## Dados
 vals <- c(0:15, 17, 19)
@@ -80,9 +82,9 @@ cat(sprintf("k_hat = %d | delta = %d | z_Bonf = %.2f | TRV = %.2f | crítico = %
 
 ## Figura: perfilada
 setEPS()
-postscript("Fig_Profile_DMFT.eps", width = 4.6, height = 3.6, family = "Times")
+postscript(file.path("output", "Fig_Profile_DMFT.eps"), width = 4.6, height = 3.6, family = "Times")
 par(mar = c(4, 4.6, 1, 1), las = 1)
-plot(tab$k, tab$lp, type = "b", pch = 21, bg = "white", lwd = 1.3,
+plot(tab$k, tab$lp, type = "p", pch = 21, bg = "white", lwd = 1.3,
      ylim = range(c(tab$lp, nb$logLik)) + c(-9, 6), xaxt = "n",
      xlab = expression(italic(k)), ylab = expression(italic(l)[p](italic(k))))
 axis(1, at = seq(0, 18, 2))
@@ -100,7 +102,7 @@ ek  <- n * dkmnb(yy, f$mu, f$phi, f$omega, k_hat)
 eN  <- n * dnb_b12(yy, nb$mu, nb$phi)
 YMAX <- 160
 setEPS()
-postscript("Fig_Fit_DMFT.eps", width = 4.6, height = 3.6, family = "Times")
+postscript(file.path("output", "Fig_Fit_DMFT.eps"), width = 4.6, height = 3.6, family = "Times")
 par(mar = c(4, 4.2, 1, 1), las = 1)
 bp <- barplot(pmin(obs, YMAX), names.arg = yy, col = "grey85", border = "grey55",
               ylim = c(0, YMAX), xlab = expression(italic(y)), ylab = "Frequency")

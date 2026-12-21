@@ -1,11 +1,13 @@
 ###############################################################################
-## Ilustração 5.1 (k-MP): número de infecções urinárias em homens com HIV
+## Example 1 (Section 5.1, Tables 8-9, Figures 5-6), k-MP distribution:
+## número de infecções urinárias em homens com HIV
 ## (Hoepelman et al., 1992). Ajuste da k-MP para k = 0, 1, 2, 3, k_hat pela
 ## perfilada, ICs de Wald (informação observada + delta) e IC de Bonferroni para p.
 ## Gera Fig_Profile_RegUTI.eps e Fig_Fit_RegUTI.eps.
 ###############################################################################
-rm(list = ls(all = TRUE))
-setwd("C:\\Marinho\\Trabalho\\Orientacoes\\k_MPS\\Programa")
+## Run from the root of the repository, e.g.  Rscript examples/example1_kMP_UTI.R
+## Outputs are written to output/.
+dir.create("output", showWarnings = FALSE)
 
 ## Carrega SOMENTE as funções de kmd_poisson.R
 carregar_funcoes <- function(arquivo, encoding = "UTF-8", envir = globalenv()) {
@@ -18,7 +20,7 @@ carregar_funcoes <- function(arquivo, encoding = "UTF-8", envir = globalenv()) {
   for (e in ex[eh_funcao]) eval(e, envir)
   invisible(vapply(ex[eh_funcao], function(e) as.character(e[[2]]), ""))
 }
-carregar_funcoes("kmd_poisson.R")
+carregar_funcoes(file.path("R", "kmd_poisson.R"))
 
 ## Dados
 y    <- rep(0:3, c(81, 9, 7, 1))
@@ -63,9 +65,9 @@ print(round(tab, 3)); cat("k_hat =", k_hat, "| delta =", delta, "| z_Bonf =", ro
 
 ## Figura (a): perfilada
 setEPS()
-postscript("Fig_Profile_RegUTI.eps", width = 4.2, height = 3.6, family = "Times")
+postscript(file.path("output", "Fig_Profile_RegUTI.eps"), width = 4.2, height = 3.6, family = "Times")
 par(mar = c(4, 4.2, 1, 1), las = 1)
-plot(tab$k, tab$lp, type = "b", pch = 21, bg = "white", lwd = 1.5,
+plot(tab$k, tab$lp, type = "p", pch = 21, bg = "white", lwd = 1.5,
      ylim = range(c(tab$lp, ll_P)) + c(-0.8, 1), xaxt = "n",
      xlab = expression(italic(k)), ylab = expression(italic(l)[p](italic(k))))
 axis(1, at = tab$k)
@@ -82,7 +84,7 @@ eP <- n * dpois(ks, mu_P)
 f0 <- fits[[which(ks == 0)]]                              # 0-MP (ZIP) da referência original
 e0 <- n * dkmpois(ks, f0$lambda, f0$omega, 0)
 setEPS()
-postscript("Fig_Fit_RegUTI.eps", width = 4.2, height = 3.6, family = "Times")
+postscript(file.path("output", "Fig_Fit_RegUTI.eps"), width = 4.2, height = 3.6, family = "Times")
 par(mar = c(4, 4.2, 1, 1), las = 1)
 bp <- barplot(as.numeric(freq), names.arg = ks, col = "grey85", border = "grey55",
               ylim = c(0, max(freq, ek, eP, e0) * 1.15),
