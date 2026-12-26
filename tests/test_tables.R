@@ -2,9 +2,9 @@
 ## Reproducibility test for the applications of
 ## "Modeling Count Data by k-Modified Distributions" (Applied Sciences).
 ##
-## Refits every candidate k for the three applications and checks the
+## Refits every candidate k for the four applications and checks the
 ## profile log-likelihoods, ML estimates (mu, phi, p), Bonferroni-adjusted
-## intervals for p, and AIC against the values printed in Tables 9, 11 and 13.
+## intervals for p, and AIC against the values printed in Tables 9, 11, 13 and 15.
 ## Base R only (tested with R 4.5). Run from the repository root:   Rscript tests/test_tables.R
 ## The script stops with an error if any value differs from the table by more
 ## than the rounding tolerance (half a unit in the last printed digit).
@@ -120,4 +120,18 @@ run_example("Example 3 (k-MNB, Table 13)", dm$y, dm$f,
     pB_up = c(0.46, 1.17, 0.98), AIC = c(3169.54, 3204.49, 3256.96),
     BIC = c(3184.40, 3219.35, 3271.81))))
 
-cat("All checked values agree with Tables 9, 11 and 13.\n")
+## ---------------------------------------------------------------------------
+## Example 4: number of children, k-MP (Table 15)
+## ---------------------------------------------------------------------------
+fe <- read.csv("data/fertility_Germany_1985_frequencies.csv")
+run_example("Example 4 (k-MP, Table 15)", fe$y, fe$f,
+  dens = function(y, th) dpois(y, th[1]), start = 2.4, nparam = 1,
+  tab = list(l0 = -2186.78, rows = data.frame(
+    k = 0:11, lp = c(-2176.48, -2183.17, -2137.99, -2184.30, -2180.71, -2178.14, -2186.76, -2186.78, -2183.72, -2184.93, -2181.18, -2184.52),
+    mu = c(2.28, 2.32, 2.47, 2.40, 2.44, 2.46, 2.38, 2.38, 2.36, 2.37, 2.37, 2.38), p = c(1.05, 1.05, 0.82, 1.03, 1.04, 1.03, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00),
+    pB_lo = c(1.02, 1.00, 0.77, 0.99, 1.01, 1.01, 0.99, 0.99, 0.99, 0.99, 0.99, 1.00),
+    pB_up = c(1.07, 1.09, 0.88, 1.07, 1.07, 1.05, 1.01, 1.01, 1.00, 1.00, 1.00, 1.00),
+    AIC = c(4356.96, 4370.33, 4279.97, 4372.60, 4365.41, 4360.29, 4377.53, 4377.55, 4371.43, 4373.86, 4366.37, 4373.04),
+    BIC = c(4367.21, 4380.58, 4290.22, 4382.85, 4375.66, 4370.54, 4387.78, 4387.80, 4381.68, 4384.11, 4376.62, 4383.29))))
+
+cat("All checked values agree with Tables 9, 11, 13 and 15.\n")

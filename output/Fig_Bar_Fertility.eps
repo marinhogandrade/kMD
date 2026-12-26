@@ -1,0 +1,279 @@
+%!PS-Adobe-3.0 EPSF-3.0
+%%DocumentNeededResources: font Times-Roman
+%%+ font Times-Bold
+%%+ font Times-Italic
+%%+ font Times-BoldItalic
+%%+ font Symbol
+%%Title: R Graphics Output
+%%Creator: R Software
+%%Pages: (atend)
+%%BoundingBox: 0 0 317 274
+%%EndComments
+%%BeginProlog
+/bp  { gs sRGB gs } def
+% begin .ps.prolog
+/gs  { gsave } bind def
+/gr  { grestore } bind def
+/ep  { showpage gr gr } bind def
+/m   { moveto } bind def
+/l  { rlineto } bind def
+/np  { newpath } bind def
+/cp  { closepath } bind def
+/f   { fill } bind def
+/o   { stroke } bind def
+/c   { newpath 0 360 arc } bind def
+/r   { 4 2 roll moveto 1 copy 3 -1 roll exch 0 exch rlineto 0 rlineto -1 mul 0 exch rlineto closepath } bind def
+/p1  { stroke } bind def
+/p2  { gsave bg fill grestore newpath } bind def
+/p3  { gsave bg fill grestore stroke } bind def
+/p6  { gsave bg eofill grestore newpath } bind def
+/p7  { gsave bg eofill grestore stroke } bind def
+/t   { 5 -2 roll moveto gsave rotate
+       1 index stringwidth pop
+       mul neg 0 rmoveto show grestore } bind def
+/ta  { 4 -2 roll moveto gsave rotate show } bind def
+/tb  { 2 -1 roll 0 rmoveto show } bind def
+/cl  { grestore gsave newpath 3 index 3 index moveto 1 index
+       4 -1 roll lineto  exch 1 index lineto lineto
+       closepath clip newpath } bind def
+/rgb { setrgbcolor } bind def
+/s   { scalefont setfont } bind def
+% end   .ps.prolog
+/sRGB { [ /CIEBasedABC
+          << /DecodeLMN
+               [ { dup 0.03928 le
+                        {12.92321 div}
+                        {0.055 add 1.055 div 2.4 exp }
+                     ifelse
+                 } bind dup dup
+               ]
+             /MatrixLMN [0.412457 0.212673 0.019334
+                         0.357576 0.715152 0.119192
+                         0.180437 0.072175 0.950301]
+             /WhitePoint [0.9505 1.0 1.0890]
+           >>
+         ] setcolorspace } bind def
+/srgb { setcolor } bind def
+%%IncludeResource: font Times-Roman
+/Times-Roman findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding ISOLatin1Encoding def
+  currentdict
+  end
+/Font1 exch definefont pop
+%%IncludeResource: font Times-Bold
+/Times-Bold findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding ISOLatin1Encoding def
+  currentdict
+  end
+/Font2 exch definefont pop
+%%IncludeResource: font Times-Italic
+/Times-Italic findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding ISOLatin1Encoding def
+  currentdict
+  end
+/Font3 exch definefont pop
+%%IncludeResource: font Times-BoldItalic
+/Times-BoldItalic findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding ISOLatin1Encoding def
+  currentdict
+  end
+/Font4 exch definefont pop
+%%IncludeResource: font Symbol
+/Symbol findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  currentdict
+  end
+/Font5 exch definefont pop
+%%EndProlog
+%%Page: 1 1
+bp
+0.00 0.00 316.80 273.60 cl
+/bg { 0.3020 0.3020 0.3020 srgb } def
+0 0 0 srgb
+0.75 setlinewidth
+[] 0 setdash
+1 setlinecap
+1 setlinejoin
+10.00 setmiterlimit
+66.67 57.60 4.82 30.21 r p3
+/bg { 0.6000 0.6000 0.6000 srgb } def
+71.49 57.60 4.82 34.60 r p3
+/bg { 0.8784 0.8784 0.8784 srgb } def
+76.31 57.60 4.82 45.56 r p3
+/bg { 0.3020 0.3020 0.3020 srgb } def
+85.96 57.60 4.82 95.01 r p3
+/bg { 0.6000 0.6000 0.6000 srgb } def
+90.78 57.60 4.82 85.32 r p3
+/bg { 0.8784 0.8784 0.8784 srgb } def
+95.60 57.60 4.82 108.60 r p3
+/bg { 0.3020 0.3020 0.3020 srgb } def
+105.25 57.60 4.82 192.00 r p3
+/bg { 0.6000 0.6000 0.6000 srgb } def
+110.07 57.60 4.82 192.00 r p3
+/bg { 0.8784 0.8784 0.8784 srgb } def
+114.89 57.60 4.82 129.44 r p3
+/bg { 0.3020 0.3020 0.3020 srgb } def
+124.54 57.60 4.82 90.63 r p3
+/bg { 0.6000 0.6000 0.6000 srgb } def
+129.36 57.60 4.82 86.44 r p3
+/bg { 0.8784 0.8784 0.8784 srgb } def
+134.18 57.60 4.82 102.85 r p3
+/bg { 0.3020 0.3020 0.3020 srgb } def
+143.83 57.60 4.82 46.91 r p3
+/bg { 0.6000 0.6000 0.6000 srgb } def
+148.65 57.60 4.82 53.28 r p3
+/bg { 0.8784 0.8784 0.8784 srgb } def
+153.48 57.60 4.82 61.29 r p3
+/bg { 0.3020 0.3020 0.3020 srgb } def
+163.12 57.60 4.82 17.49 r p3
+/bg { 0.6000 0.6000 0.6000 srgb } def
+167.94 57.60 4.82 26.27 r p3
+/bg { 0.8784 0.8784 0.8784 srgb } def
+172.77 57.60 4.82 29.22 r p3
+/bg { 0.3020 0.3020 0.3020 srgb } def
+182.41 57.60 4.82 11.93 r p3
+/bg { 0.6000 0.6000 0.6000 srgb } def
+187.23 57.60 4.82 10.80 r p3
+/bg { 0.8784 0.8784 0.8784 srgb } def
+192.06 57.60 4.82 11.61 r p3
+/bg { 0.3020 0.3020 0.3020 srgb } def
+201.70 57.60 4.82 3.98 r p3
+/bg { 0.6000 0.6000 0.6000 srgb } def
+206.52 57.60 4.82 3.80 r p3
+/bg { 0.8784 0.8784 0.8784 srgb } def
+211.35 57.60 4.82 3.95 r p3
+/bg { 0.3020 0.3020 0.3020 srgb } def
+220.99 57.60 4.82 3.18 r p3
+/bg { 0.6000 0.6000 0.6000 srgb } def
+225.82 57.60 4.82 1.17 r p3
+/bg { 0.8784 0.8784 0.8784 srgb } def
+230.64 57.60 4.82 1.18 r p3
+/bg { 0.3020 0.3020 0.3020 srgb } def
+240.28 57.60 4.82 1.19 r p3
+/bg { 0.6000 0.6000 0.6000 srgb } def
+245.11 57.60 4.82 0.32 r p3
+/bg { 0.8784 0.8784 0.8784 srgb } def
+249.93 57.60 4.82 0.31 r p3
+/bg { 0.3020 0.3020 0.3020 srgb } def
+259.57 57.60 4.82 1.19 r p3
+/bg { 0.6000 0.6000 0.6000 srgb } def
+264.40 57.60 4.82 0.08 r p3
+/bg { 0.8784 0.8784 0.8784 srgb } def
+269.22 57.60 4.82 0.07 r p3
+/bg { 0.3020 0.3020 0.3020 srgb } def
+278.87 57.60 4.82 0.40 r p3
+/bg { 0.6000 0.6000 0.6000 srgb } def
+283.69 57.60 4.82 0.02 r p3
+/bg { 0.8784 0.8784 0.8784 srgb } def
+288.51 57.60 4.82 0.02 r p3
+/Font3 findfont 12 s
+177.34 5.35 (y) 0 0 t
+/Font1 findfont 12 s
+11.52 133.07 (Frequenc) 90 ta
+-0.180 (y) tb gr
+0.00 0.00 316.80 273.60 cl
+0 0 0 srgb
+0.75 setlinewidth
+[] 0 setdash
+1 setlinecap
+1 setlinejoin
+10.00 setmiterlimit
+np
+57.60 57.60 m
+0 198.76 l
+o
+np
+57.60 57.60 m
+-7.20 0 l
+o
+np
+57.60 97.35 m
+-7.20 0 l
+o
+np
+57.60 137.10 m
+-7.20 0 l
+o
+np
+57.60 176.85 m
+-7.20 0 l
+o
+np
+57.60 216.61 m
+-7.20 0 l
+o
+np
+57.60 256.36 m
+-7.20 0 l
+o
+/Font1 findfont 12 s
+43.20 53.63 (0) 1 0 t
+43.20 93.38 (100) 1 0 t
+43.20 133.13 (200) 1 0 t
+43.20 172.88 (300) 1 0 t
+43.20 212.63 (400) 1 0 t
+43.20 252.39 (500) 1 0 t
+/Font1 findfont 10 s
+73.90 38.88 (0) .5 0 t
+93.19 38.88 (1) .5 0 t
+112.48 38.88 (2) .5 0 t
+131.77 38.88 (3) .5 0 t
+151.06 38.88 (4) .5 0 t
+170.35 38.88 (5) .5 0 t
+189.65 38.88 (6) .5 0 t
+208.94 38.88 (7) .5 0 t
+228.23 38.88 (8) .5 0 t
+247.52 38.88 (9) .5 0 t
+266.81 38.88 (10) .5 0 t
+286.10 38.88 (11) .5 0 t
+57.60 57.60 302.40 259.20 cl
+/bg { 0.3020 0.3020 0.3020 srgb } def
+0 0 0 srgb
+0.75 setlinewidth
+[] 0 setdash
+1 setlinecap
+1 setlinejoin
+10.00 setmiterlimit
+236.03 248.40 8.64 -7.20 r p3
+/bg { 0.6000 0.6000 0.6000 srgb } def
+236.03 234.00 8.64 -7.20 r p3
+/bg { 0.8784 0.8784 0.8784 srgb } def
+236.03 219.60 8.64 -7.20 r p3
+/Font3 findfont 12 s
+255.47 241.97 (f) 0 0 t
+/Font1 findfont 8 s
+260.02 240.08 (i) 0 0 t
+/Font3 findfont 12 s
+255.47 226.78 (f) 0 0 t
+/Font1 findfont 8 s
+260.02 224.89 (e) 0 0 t
+/Font5 findfont 15 s
+263.57 226.78 (\() 0 0 t
+/Font1 findfont 12 s
+268.57 226.78 (2) 0 0 t
+274.57 226.78 (-IP) 0 0 t
+/Font5 findfont 15 s
+292.01 226.78 (\)) 0 0 t
+/Font3 findfont 12 s
+255.47 212.38 (f) 0 0 t
+/Font1 findfont 8 s
+260.02 210.49 (e) 0 0 t
+/Font5 findfont 15 s
+263.57 212.38 (\() 0 0 t
+/Font1 findfont 12 s
+268.57 212.38 (P) 0 0 t
+/Font5 findfont 15 s
+275.24 212.38 (\)) 0 0 t
+ep
+%%Trailer
+%%Pages: 1
+%%EOF

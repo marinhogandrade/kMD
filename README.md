@@ -7,7 +7,7 @@ Data and R code for the paper
 > *Applied Sciences* (MDPI), manuscript applsci-4781373, revised version, 2026.
 
 The scripts reproduce the simulation studies (Section 4 and Appendices D–F),
-the three applications (Section 5) and the checks of the tables printed in the
+the four applications (Section 5) and the checks of the tables printed in the
 paper. Section, table and figure numbers below refer to the revised version.
 
 ## Requirements
@@ -35,7 +35,7 @@ data/          the data sets analysed in the paper
 figures/       illustrative figures of Section 1
 examples/      the applications of Section 5
 simulations/   the simulation studies of Section 4 and their figures
-tests/         reproducibility test of Tables 9, 11 and 13
+tests/         reproducibility test of Tables 9, 11, 13 and 15
 output/        results of the runs used in the revised paper
 ```
 
@@ -63,6 +63,7 @@ line by line.
 | `example1_kMP_UTI.R` | Section 5.1, Tables 8–9 | k-MP fits for every candidate `k`, Wald and Bonferroni-adjusted intervals for `p`, Ed, KL and SKL. |
 | `example2_kMG_USDBRL.R` | Section 5.2, Tables 10–11, Figures 7–9 | Builds the runs from the raw USD/BRL series, k-MG fits, Markov-chain reading of the 0-MG distribution, Wald–Wolfowitz runs test and sub-periods before the COVID-19 crisis. |
 | `example3_kMNB_DMFT.R` | Section 5.3, Tables 12–13 | k-MNB fits for the 18 observed values, Bonferroni-adjusted intervals and likelihood ratio test against the negative binomial distribution. |
+| `example4_kMP_fertility.R` | Section 5.4, Tables 14–16, Figures 12–13 | k-MP fits for the 12 observed values, other baselines (negative binomial, Conway–Maxwell–Poisson, gamma count), subgroups by age and nationality, second point of modification, goodness of fit and figures. |
 | `profile_plots.R` | Figures 5(a), 8(a), 10(a) | Profile log-likelihood at each candidate `k` (points only; the filled point marks k̂). |
 | `fig11a_kMNBinomialness_DMFT.R` | Figure 11(a) | Negative binomialness and k-MNBinomialness plots for the NB, 0-MNB and 1-MNB fits. |
 | `alternative_models.R` | Sections 3.1 and 5 | Relative likelihoods R(k), Akaike weights and likelihood sets {k : R(k) ≥ 1/8}; Vuong tests of the 1-MP, 0-MP and negative binomial fits (Example 1); model modified at zero and at a second point k₂ with the Bonferroni adjustment, and the design effect that would remove the significance (Example 3). |
@@ -106,18 +107,19 @@ was replaced.
 
 ### `tests/`
 
-`tests/test_tables.R` refits every candidate `k` in the three applications and
+`tests/test_tables.R` refits the candidate values of `k` in the four applications and
 checks the profile log-likelihoods, the estimates of μ, φ and `p`, the
 Bonferroni-adjusted intervals for `p`, and the AIC and BIC against the values
-printed in Tables 9, 11 and 13. It stops with an error if any value differs from
+printed in Tables 9, 11, 13 and 15. It stops with an error if any value differs from
 the table by more than its rounding.
 
 ### `output/`
 
 Results of the runs used in the revised paper: `study2_lrb.csv`,
 `study2_kMNB_all_samples.csv`, `study3_power_kMP.csv`, `study4_power_kMNB.csv`,
-`study4_unobserved_k.csv` and `relative_likelihood_k.csv`. The other files are
-created by the scripts.
+`study4_unobserved_k.csv` and `relative_likelihood_k.csv`; and the tables
+(`example4_kMP_fertility.csv`, `example4_sensitivity.csv`) and figures
+(`Fig_*Fertility.eps`) of Example 4. The other files are created by the scripts.
 
 ## Data
 
@@ -126,7 +128,8 @@ created by the scripts.
 | `data/UTI_HIV_frequencies.csv` | Number of urinary tract infections in 98 HIV-infected men (columns `y`, `f`: value and frequency). Example 1. | Hoepelman, A.I.M.; van Buren, M.; van den Broek, J.; Borleffs, J.C.C. Bacteriuria in men infected with HIV-1 is related to their immune status (CD4+ cell count). *AIDS* **1992**, 6, 179–184. https://doi.org/10.1097/00002030-199202000-00006 |
 | `data/USD_BRL_investing_2019-01-02_2020-03-31.csv` | Daily closing values of the US dollar in Brazilian reais, January 2, 2019 to March 31, 2020 (columns `date`, `close`, `open`, `high`, `low`, `change_pct`). Example 2 uses the business days up to March 27, 2020. | Investing.com, USD/BRL historical data, https://br.investing.com/currencies/usd-brl-historical-data |
 | `data/DMFT_Iran_1991_frequencies.csv` | DMFT index of 1045 children aged 12 years, National Health Study, Iran, 1991 (columns `y`, `f`). Example 3. Only the frequency table is public; the individual records and the province of each child are not available. | Moghimbeigi, A.; Eshraghian, M.R.; Mohammad, K.; McArdle, B. Multilevel zero-inflated negative binomial regression modeling for over-dispersed count data with extra zeros. *Journal of Applied Statistics* **2008**, 35, 1193–1202. https://doi.org/10.1080/02664760802273203 |
-| `data/green_beans_weekly_counts.csv` | Number of shopping baskets by week (rows) and by number of units of canned green beans in the basket (columns `1.0`, `2.0`, …). Week 31 gives the example of Section 2.1, with no basket of exactly three units. | Computed from the full `transactions` table (as returned by `completejourney::get_transactions()`) and the `products` table of the R package completejourney (Boehmke, B. completejourney: Retail Shopping Data, R package version 1.1.1, 2025, https://CRAN.R-project.org/package=completejourney): product type “BEANS GREEN: FS/WHL/CUT”, quantities summed by basket, lines with quantity ≤ 0 or ≥ 100 excluded. |
+| `data/fertility.csv` | Individual records of 1243 women, German Socio-Economic Panel, second wave (1985). Example 4 uses `children`, `german` and `year_birth`; the last ranges from 40 to 83 and is interpreted as age in 1985. | Data set `fertility` of the R package Countr: Kharrat, T.; Boshnakov, G.N.; McHale, I.; Baker, R. *Journal of Statistical Software* **2019**, 90(13), 1–35. https://doi.org/10.18637/jss.v090.i13. Original analysis: Winkelmann, R. *Journal of Business & Economic Statistics* **1995**, 13, 467–474. https://doi.org/10.1080/07350015.1995.10524620 |
+| `data/fertility_Germany_1985_frequencies.csv` | Frequency table of `children` (columns `y`, `f`), used by `tests/test_tables.R`. | Computed from `data/fertility.csv`. |
 
 The example of three-letter English words in the first version of the paper was
 removed in the revision, together with its data and script.
