@@ -8,11 +8,14 @@
 ##     applications (UTI, USD/BRL, DMFT and number of children)
 ##  2. Example 2: parametric bootstrap of the maximum of Lambda(k) and of the
 ##     Bonferroni-adjusted p-value under the fitted geometric distribution
+##  3. Random set of candidates (Section 3), in the same samples: behavior of
+##     Lambda(k) given that k was observed, and rejection rate given delta
 ##
 ## Base R only. Run from the repository root:
 ##   Rscript examples/profile_intervals_bootstrap.R           (B = 100000)
 ##   Rscript examples/profile_intervals_bootstrap.R 10000     (another B)
-## Output: output/profile_intervals.csv, output/bootstrap_example2.csv
+## Output: output/profile_intervals.csv, output/bootstrap_example2.csv,
+##         output/random_candidates_by_k.csv, output/random_candidates_by_delta.csv
 ###############################################################################
 
 arg <- if (interactive()) character(0) else commandArgs(trailingOnly = TRUE)
@@ -98,12 +101,16 @@ p_obs <- delta0 * pchisq(L_obs, 1, lower.tail = FALSE)
 
 set.seed(20261226)
 Lmax <- padj <- L05 <- numeric(0); left <- B
+ks <- 0:9; crit <- qchisq(1 - alpha / delta0, 1); delta_b <- numeric(0)
+obs <- exc <- numeric(length(ks))                   # samples with k observed; with Lambda(k) > crit
 while (left > 0) {
   b <- min(left, 10000L); left <- left - b
   Y <- matrix(rgeom(b * n, prob = 1 / (1 + mu0)), b, n)
   M <- freq(Y, max(Y) + 1L); L <- lambda_geom(M); m <- apply(L, 1, max)
   Lmax <- c(Lmax, m); padj <- c(padj, pmin(1, rowSums(M > 0) * pchisq(m, 1, lower.tail = FALSE)))
   L05 <- c(L05, apply(L[, 1:6], 1, max))            # candidates fixed at 0, ..., 5
+  delta_b <- c(delta_b, rowSums(M > 0)); i <- seq_len(min(length(ks), ncol(M)))
+  obs[i] <- obs[i] + colSums(M[, i] > 0); exc[i] <- exc[i] + colSums(L[, i] > crit)
 }
 bp <- function(count) (1 + count) / (B + 1); eps <- 1e-9
 boot <- data.frame(
@@ -116,3 +123,17 @@ boot$mc_se <- c(NA, NA, sqrt(boot$value[3:6] * (1 - boot$value[3:6]) / B)); boot
 cat("\nExample 2, parametric bootstrap (mu =", round(mu0, 4), ", n =", n, "):\n")
 print(cbind(boot[1], round(boot[2:4], 5)), row.names = FALSE)
 write.csv(boot, file.path("output", "bootstrap_example2.csv"), row.names = FALSE)
+
+## ---------------------------------------------------------------------------
+## 3. Random set of candidates, in the same samples
+## ---------------------------------------------------------------------------
+by_k <- data.frame(k = ks, expected = n * dgeom(ks, 1 / (1 + mu0)), p_observed = obs / B,
+                   exceed_given_observed = exc / obs, mc_se = sqrt(exc / obs * (1 - exc / obs) / obs),
+                   nominal = alpha / delta0)
+cat("\nP{Lambda(k) > chi2(1; 1 - 0.05/6)} given that k was observed:\n"); print(round(by_k, 4), row.names = FALSE)
+nd <- tapply(padj, delta_b, length); rd <- tapply(padj < alpha, delta_b, mean)
+by_delta <- data.frame(delta = as.integer(names(nd)), samples = as.vector(nd), rejection = as.vector(rd),
+                       mc_se = as.vector(sqrt(rd * (1 - rd) / nd)))
+cat("\nRejection rate of the adjusted test given the number of candidates:\n"); print(round(by_delta, 4), row.names = FALSE)
+write.csv(by_k, file.path("output", "random_candidates_by_k.csv"), row.names = FALSE)
+write.csv(by_delta, file.path("output", "random_candidates_by_delta.csv"), row.names = FALSE)
