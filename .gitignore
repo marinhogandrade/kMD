@@ -1,3 +1,9 @@
 .Rhistory
 .RData
 output/*.rds
+!output/sim_kmp_resultados_k_true.rds
+!output/sim_kmp_resultados_k_hat.rds
+!output/sim_kmnb_resultados_k.rds
+!output/sim_kmnb_resultados_k_hat.rds
+!output/sim_kmnb_resultados_k_hat_phi_conhecido.rds
+!output/estudo2_resultados.rds

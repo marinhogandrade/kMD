@@ -11,7 +11,7 @@
 ## Run from the repository root:  Rscript simulations/study2_lrb.R
 ###############################################################################
 src <- readLines(file.path("tests", "test_tables.R"))
-eval(parse(text = src[1:52]))                    # fit_kmd(), fit_base()
+eval(parse(text = src[seq_len(grep("^check <- ", src) - 1)]))                    # fit_kmd(), fit_base()
 
 lp_only <- function(j, nj, k, dens, start) {     # profile log-likelihood at k
   n <- sum(nj); nk <- sum(nj[j == k]); om <- (n - nk) / n
@@ -38,23 +38,29 @@ one_rep <- function(y, model) {
   z <- qnorm(0.975); zB <- qnorm(1 - 0.05 / (2 * delta))
   c(wald = abs(f$p - 1) <= z * f$se_p,
     waldB = (max(0, f$p - zB * f$se_p) <= 1) && (1 <= min(f$pmax, f$p + zB * f$se_p)),
-    lrB = Lam <= qchisq(1 - 0.05 / delta, 1), delta = delta)
+    lrB = Lam <= qchisq(1 - 0.05 / delta, 1), delta = delta,
+    k_hat = kh, p_hat = f$p, se_p = f$se_p, Lambda = Lam)
 }
 
 L_DEFAULT <- if (nzchar(Sys.getenv("KMD_L"))) as.integer(Sys.getenv("KMD_L")) else 500  # quick test: KMD_L=20
 run <- function(model, mu, n, L = L_DEFAULT, phi = 2, seed) {
-  set.seed(seed); out <- matrix(NA, 0, 4); gen <- 0
+  set.seed(seed); out <- matrix(NA, 0, 8); gen <- 0
   while (nrow(out) < L) { gen <- gen + 1
     y <- if (model == "P") rpois(n, mu) else rnbinom(n, size = phi, mu = mu)
     r <- tryCatch(one_rep(y, model), error = function(e) NULL)
     if (!is.null(r)) out <- rbind(out, r) }
+  replicates <<- rbind(replicates, data.frame(model = model, n = n, mu = mu, replicate = seq_len(L),
+    k_hat = out[, 5], p_hat = signif(out[, 6], 8), se_p = signif(out[, 7], 8), delta = out[, 4],
+    Lambda = signif(out[, 8], 8), row.names = NULL))
   data.frame(model = model, n = n, mu = mu, wald95 = 100 * mean(out[, 1]), waldB = 100 * mean(out[, 2]),
              lrB = 100 * mean(out[, 3]), mean_delta = mean(out[, 4]), generated = gen)
 }
 
+replicates <- NULL                               # the L valid replicates of each scenario
 grid <- expand.grid(mu = c(0.5, 2, 5), n = c(200, 500), model = c("P", "NB"), stringsAsFactors = FALSE)
 res <- do.call(rbind, lapply(seq_len(nrow(grid)), function(i)
   run(grid$model[i], grid$mu[i], grid$n[i], seed = 20260 + i)))
 dir.create("output", showWarnings = FALSE)
 write.csv(res, file.path("output", "study2_lrb.csv"), row.names = FALSE)
+write.csv(replicates, file.path("output", "study2_lrb_replicates.csv"), row.names = FALSE)
 print(res, digits = 4)

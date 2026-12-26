@@ -5,7 +5,7 @@
 ## not observed). Run from the root of the repository:
 ##   Rscript examples/fig11a_kMNBinomialness_DMFT.R
 ###############################################################################
-src <- readLines(file.path("tests", "test_tables.R")); eval(parse(text = src[1:52]))
+src <- readLines(file.path("tests", "test_tables.R")); eval(parse(text = src[seq_len(grep("^check <- ", src) - 1)]))
 dm <- read.csv(file.path("data", "DMFT_Iran_1991_frequencies.csv")); jj <- dm$y; nn <- dm$f
 dnb <- function(x, th) dnbinom(x, size = th[2], mu = th[1])
 o <- optim(log(c(1.6, 0.3)), function(p) -sum(nn * log(dnb(jj, exp(p)))), method = "BFGS", control = list(reltol = 1e-14))

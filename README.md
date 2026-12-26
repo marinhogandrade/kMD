@@ -82,9 +82,10 @@ line by line.
 | `study1_kMNB.R --true-k` | Study 1, Tables 3–4, column “True k”, and Table D1 | `sim_kmnb_*_k.csv`, `sim_kmnb_resultados_k.rds` |
 | `study1_kMNB.R` | Study 1, Tables 3–4, column “Estimated k” | `sim_kmnb_*_k_hat.csv`, `sim_kmnb_resultados_k_hat.rds` |
 | `study1_kMNB.R --phi-known` | Study 1, Tables 5–6 (φ known) | `sim_kmnb_*_k_hat_phi_conhecido.csv` |
+| `study1_tables_from_replicates.R` | Study 1, all the measures of Tables 1–6 recomputed from the deposited replicates, without running the simulations | `study1_tables.csv` |
 | `fig_confounding_phi.R` | Figure 3 (run after the first and third `study1_kMNB.R` runs) | `fig_confounding_phi.eps` |
 | `study2_wald.R` | Study 2, Table 7, Wald and Bonferroni-adjusted Wald intervals | `estudo2_resultados.csv`, `estudo2_diagnostico.csv`, `tabela_estudo2.tex` |
-| `study2_lrb.R` | Study 2, Table 7, rows LR-B | `study2_lrb.csv` |
+| `study2_lrb.R` | Study 2, Table 7, rows LR-B | `study2_lrb.csv`, `study2_lrb_replicates.csv` |
 | `study3_power_kMP.R` | Study 3, Figure 4 and Table E1 (AIC, BIC, score test) | `study3_power_kMP.csv` |
 | `fig_power_kMP.R` | Figure 4 (run after `study3_power_kMP.R`) | `fig_power_kMP.eps` |
 | `study4_kMNB_unobserved_k.R` | Study 4, Tables F1 and F2, and Study 2 for the k-MNB distribution over all generated samples (Section 4.2) | `study4_power_kMNB.csv`, `study4_unobserved_k.csv`, `study2_kMNB_all_samples.csv` |
@@ -120,7 +121,23 @@ the table by more than its rounding.
 
 ### `output/`
 
-Results of the runs used in the revised paper: `study2_lrb.csv`,
+Studies 1 and 2, one file per run, with the 500 valid replicates of each
+scenario (estimates, standard errors and the value of `k` selected by Ed, KL and
+SKL) and the settings of the scenarios:
+
+| File | Tables of the paper |
+|---|---|
+| `sim_kmp_resultados_k_true.rds`, `sim_kmp_resultados_k_hat.rds` | 1 and 2 (k-MP, true and estimated `k`) |
+| `sim_kmnb_resultados_k.rds`, `sim_kmnb_resultados_k_hat.rds` | 3 and 4 (k-MNB, true and estimated `k`); Table D1 (true `k`) |
+| `sim_kmnb_resultados_k_hat_phi_conhecido.rds` | 5 and 6 (k-MNB, φ known) |
+| `estudo2_resultados.rds` | 7 (Study 2, Wald and Bonferroni-adjusted Wald intervals) |
+| `study2_lrb_replicates.csv` | 7 (Study 2, rows LR-B): selected `k`, estimate and standard error of `p`, number of candidates and statistic Λ |
+
+The corresponding tables in CSV are `study1_tables.csv` (Tables 1–6),
+`sim_kmnb_diagnostico_k.csv` (Table D1), `estudo2_resultados.csv` and
+`estudo2_diagnostico.csv` (Table 7) and `study2_lrb.csv` (Table 7, rows LR-B).
+
+Other results of the runs used in the revised paper:
 `study2_kMNB_all_samples.csv`, `study3_power_kMP.csv`, `study4_power_kMNB.csv`,
 `study4_unobserved_k.csv` and `relative_likelihood_k.csv`; and the tables
 (`example4_kMP_fertility.csv`, `example4_sensitivity.csv`) and figures

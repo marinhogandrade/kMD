@@ -15,7 +15,7 @@
 ###############################################################################
 library(parallel)
 src <- readLines(file.path("tests", "test_tables.R"))
-eval(parse(text = src[1:52]))                     # fit_kmd(), fit_base()
+eval(parse(text = src[seq_len(grep("^check <- ", src) - 1)]))                     # fit_kmd(), fit_base()
 s2 <- readLines(file.path("simulations", "study2_lrb.R"))
 eval(parse(text = s2[grep("^lp_only", s2):(grep("^one_rep", s2) - 1)]))   # lp_only()
 NC <- max(1, detectCores() - 0)

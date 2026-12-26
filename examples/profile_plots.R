@@ -5,7 +5,7 @@
 ##   Rscript examples/profile_plots.R
 ###############################################################################
 src <- readLines(file.path("tests", "test_tables.R"))
-eval(parse(text = src[1:52]))          # fit_kmd() and fit_base()
+eval(parse(text = src[seq_len(grep("^check <- ", src) - 1)]))          # fit_kmd() and fit_base()
 dir.create("output", showWarnings = FALSE)
 
 d <- read.csv(file.path("data", "USD_BRL_investing_2019-01-02_2020-03-31.csv"))
