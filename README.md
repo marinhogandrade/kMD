@@ -86,6 +86,7 @@ line by line.
 | `study3_power_kMP.R` | Study 3, Figure 4 and Table E1 (AIC, BIC, score test) | `study3_power_kMP.csv` |
 | `fig_power_kMP.R` | Figure 4 (run after `study3_power_kMP.R`) | `fig_power_kMP.eps` |
 | `study4_kMNB_unobserved_k.R` | Study 4, Tables F1 and F2, and Study 2 for the k-MNB distribution over all generated samples (Section 4.2) | `study4_power_kMNB.csv`, `study4_unobserved_k.csv`, `study2_kMNB_all_samples.csv` |
+| `additional_geometric.R` | Additional simulation with the geometric baseline (negative binomial with φ = 1), not reported in the tables of the paper: estimation, rejection rate without modification and power | `additional_kMG_estimation.csv`, `additional_kMG_no_modification.csv`, `additional_kMG_power.csv` |
 
 The seeds are fixed in each script, so the runs reproduce the published
 results. For a quick check of the code, set the number of replicates per
@@ -122,7 +123,8 @@ Results of the runs used in the revised paper: `study2_lrb.csv`,
 `study4_unobserved_k.csv` and `relative_likelihood_k.csv`; and the tables
 (`example4_kMP_fertility.csv`, `example4_sensitivity.csv`) and figures
 (`Fig_*Fertility.eps`) of Example 4; and `profile_intervals.csv` and
-`bootstrap_example2.csv`. The other files are created by the scripts.
+`bootstrap_example2.csv`; and
+`additional_kMG_*.csv` (additional simulation, geometric baseline). The other files are created by the scripts.
 
 ## Data
 
