@@ -75,6 +75,55 @@ print(round(rbind("1-MP vs 0-MP" = vuong(p1, p0), "0-MP vs NB" = vuong(p0, pnb),
                   "1-MP vs NB" = vuong(p1, pnb)), 3))
 cat("expected frequencies, 0-MP:", round(n * p0, 1), "| 1-MP:", round(n * p1, 1), "\n")
 
+## First step for overlapping models (Vuong, 1989, Sections 4 and 6). The three
+## models contain the Poisson distribution. If the data came from it, the fits
+## would converge to the same distribution, the variance omega^2 of the log-ratios
+## would be zero and z would not be asymptotically normal. H0: omega^2 = 0 is
+## tested by n * omega^2_hat, with its distribution under the fitted Poisson
+## distribution obtained by parametric bootstrap and, for the 0-MP and 1-MP pair,
+## also from Vuong's weighted sum of chi-squared variables.
+fit_probs <- function(j, nj) {                     # fitted probabilities at j, 3 models
+  n <- sum(nj)
+  kmp <- function(k) {
+    nk <- sum(nj[j == k]); o <- j != k
+    g <- function(l) -(sum(nj[o] * dpois(j[o], exp(l), log = TRUE)) - (n - nk) * log1p(-dpois(k, exp(l))))
+    mu <- exp(optimize(g, c(-15, 3), tol = 1e-10)$minimum)
+    pr <- (n - nk) / n * dpois(j, mu) / (1 - dpois(k, mu)); pr[j == k] <- nk / n; pr
+  }
+  m <- sum(j * nj) / n                             # ML estimate of mu in the NB distribution
+  h <- function(l) -sum(nj * dnbinom(j, size = exp(l), mu = m, log = TRUE))
+  phi <- exp(optimize(h, c(-6, 14), tol = 1e-8)$minimum)
+  list(m0 = kmp(0), m1 = kmp(1), nb = dnbinom(j, size = phi, mu = m))
+}
+n_omega2 <- function(j, nj) {
+  f <- fit_probs(j, nj); n <- sum(nj)
+  v <- function(a, b) { l <- log(a / b); sum(nj * l^2) - sum(nj * l)^2 / n }
+  c("1-MP vs 0-MP" = v(f$m1, f$m0), "0-MP vs NB" = v(f$m0, f$nb), "1-MP vs NB" = v(f$m1, f$nb))
+}
+obs <- n_omega2(j, nj); mu0 <- sum(j * nj) / n
+B <- if (nzchar(Sys.getenv("KMD_B"))) as.integer(Sys.getenv("KMD_B")) else 20000
+set.seed(2026)
+bt <- replicate(B, { t <- table(rpois(n, mu0)); n_omega2(as.integer(names(t)), as.vector(t)) })
+## Vuong's weighted chi-squared distribution, pair 0-MP and 1-MP, parameters (mu, omega)
+lf <- function(par, k) ifelse(j == k, log(1 - par[2]),
+                              log(par[2]) + dpois(j, par[1], log = TRUE) - log1p(-dpois(k, par[1])))
+par_k <- function(f, k) c(f$theta, 1 - nj[j == k] / n)
+score <- function(par, k) sapply(1:2, function(i) { e <- replace(c(0, 0), i, 1e-5)
+  (lf(par + e, k) - lf(par - e, k)) / 2e-5 })
+hess <- function(par, k) optimHess(par, function(q) sum(nj * lf(q, k)) / n)
+a0 <- par_k(f0, 0); a1 <- par_k(f1, 1)
+S <- cbind(score(a1, 1), score(a0, 0)); BB <- crossprod(S * sqrt(nj / n))
+D <- rbind(cbind(-solve(hess(a1, 1)), matrix(0, 2, 2)), cbind(matrix(0, 2, 2), solve(hess(a0, 0))))
+lam2 <- Re(eigen(BB %*% D)$values)^2
+wchi <- colSums(lam2 * matrix(rchisq(4 * 1e6, 1), 4))
+cat("\nFirst step (H0: omega^2 = 0):\n")
+print(data.frame(pair = names(obs), n_omega2 = round(obs, 2),
+                 p_bootstrap = signif((1 + rowSums(bt >= obs)) / (B + 1), 3),
+                 p_weighted_chisq = c(signif(mean(wchi >= obs[1]), 3), NA, NA)), row.names = FALSE)
+l_p <- sum(nj * dpois(j, mu0, log = TRUE))
+cat(sprintf("Likelihood ratio statistics against the Poisson distribution: 0-MP %.2f, 1-MP %.2f, NB %.2f\n",
+            2 * (f0$lp - l_p), 2 * (f1$lp - l_p), 2 * (-nb$value - l_p)))
+
 ## ---------------------------------------------------------------------------
 ## 3. Example 3: modification at zero and at a second point k2
 ## ---------------------------------------------------------------------------

@@ -70,7 +70,7 @@ line by line.
 | `profile_intervals_bootstrap.R` | Section 3; Tables 9, 11, 13 and 15, column “Bonferroni LR CI”; Section 5.2 | Bonferroni-adjusted likelihood ratio test and profile likelihood intervals for `p` at every candidate `k` of the four applications (`profile_intervals.csv`); parametric bootstrap *p*-values of Example 2, B = 100,000 (`bootstrap_example2.csv`); effect of the random set of candidates in the same samples, Section 3 (`random_candidates_by_k.csv`, `random_candidates_by_delta.csv`). |
 | `profile_plots.R` | Figures 5(a), 8(a), 10(a) | Profile log-likelihood at each candidate `k` (points only; the filled point marks k̂). |
 | `fig11a_kMNBinomialness_DMFT.R` | Figure 11(a) | Negative binomialness and k-MNBinomialness plots for the NB, 0-MNB and 1-MNB fits. |
-| `alternative_models.R` | Sections 3.1 and 5 | Relative likelihoods R(k), Akaike weights and likelihood sets {k : R(k) ≥ 1/8}; Vuong tests of the 1-MP, 0-MP and negative binomial fits (Example 1); model modified at zero and at a second point k₂ with the Bonferroni adjustment, and the design effect that would remove the significance (Example 3). |
+| `alternative_models.R` | Sections 3.1 and 5 | Relative likelihoods R(k), Akaike weights and likelihood sets {k : R(k) ≥ 1/8}; Vuong tests of the 1-MP, 0-MP and negative binomial fits, in two steps because the models overlap (Example 1; set `KMD_B` for fewer bootstrap samples); model modified at zero and at a second point k₂ with the Bonferroni adjustment, and the design effect that would remove the significance (Example 3). |
 
 ### `simulations/` – simulation studies (Section 4)
 
