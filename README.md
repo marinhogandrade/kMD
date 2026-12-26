@@ -63,6 +63,8 @@ line by line.
 |---|---|---|
 | `example1_kMP_UTI.R` | Section 5.1, Tables 8–9 | k-MP fits for every candidate `k`, Wald and Bonferroni-adjusted intervals for `p`, Ed, KL and SKL. |
 | `example2_kMG_USDBRL.R` | Section 5.2, Tables 10–11, Figures 7–9 | Builds the runs from the raw USD/BRL series, k-MG fits, Markov-chain reading of the 0-MG distribution, Wald–Wolfowitz runs test and sub-periods before the COVID-19 crisis. |
+| `example2_zero_returns.R` | Section 5.2 | Sensitivity of Example 2 to the treatment of the seven days with zero return: adjusted likelihood ratio test and bootstrap *p*-values (`example2_zero_returns.csv`), and all 128 assignments of these days to negative or positive returns (`example2_zero_returns_all.csv`). |
+| `example2_subperiods.R` | Section 5.2 | Transition probabilities of the signs of the returns in three separate sub-periods (`example2_subperiods.csv`) and likelihood ratio tests of their equality (`example2_homogeneity.csv`). |
 | `example3_kMNB_DMFT.R` | Section 5.3, Tables 12–13 | k-MNB fits for the 18 observed values, Bonferroni-adjusted intervals and likelihood ratio test against the negative binomial distribution. |
 | `example4_kMP_fertility.R` | Section 5.4, Tables 14–16, Figures 12–13 | k-MP fits for the 12 observed values, other baselines (negative binomial, Conway–Maxwell–Poisson, gamma count), subgroups by age and nationality, second point of modification, goodness of fit and figures. |
 | `profile_intervals_bootstrap.R` | Section 3; Tables 9, 11, 13 and 15, column “Bonferroni LR CI”; Section 5.2 | Bonferroni-adjusted likelihood ratio test and profile likelihood intervals for `p` at every candidate `k` of the four applications (`profile_intervals.csv`); parametric bootstrap *p*-values of Example 2, B = 100,000 (`bootstrap_example2.csv`); effect of the random set of candidates in the same samples, Section 3 (`random_candidates_by_k.csv`, `random_candidates_by_delta.csv`). |
@@ -110,7 +112,7 @@ was replaced.
 
 ### `tests/`
 
-`tests/test_tables.R` refits the candidate values of `k` in the four applications and
+`tests/test_tables.R` refits all the candidate values of `k` (4, 6, 18 and 12) in the four applications and
 checks the profile log-likelihoods, the estimates of μ, φ and `p`, the
 Bonferroni-adjusted profile likelihood intervals for `p`, and the AIC and BIC against the values
 printed in Tables 9, 11, 13 and 15. It stops with an error if any value differs from
