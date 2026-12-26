@@ -67,6 +67,7 @@ line by line.
 | `example2_subperiods.R` | Section 5.2 | Transition probabilities of the signs of the returns in three separate sub-periods (`example2_subperiods.csv`) and likelihood ratio tests of their equality (`example2_homogeneity.csv`). |
 | `example3_kMNB_DMFT.R` | Section 5.3, Tables 12–13 | k-MNB fits for the 18 observed values, Bonferroni-adjusted intervals and likelihood ratio test against the negative binomial distribution. |
 | `example4_kMP_fertility.R` | Section 5.4, Tables 14–16, Figures 12–13 | k-MP fits for the 12 observed values, other baselines (negative binomial, Conway–Maxwell–Poisson, gamma count), subgroups by age and nationality, second point of modification, goodness of fit and figures. |
+| `goodness_of_fit.R` | Section 5 | Pearson goodness-of-fit test of the selected and baseline distributions of the four applications, with parametric bootstrap *p*-values (`goodness_of_fit.csv`; set `KMD_B` for fewer samples). |
 | `profile_intervals_bootstrap.R` | Section 3; Tables 9, 11, 13 and 15, column “Bonferroni LR CI”; Section 5.2 | Bonferroni-adjusted likelihood ratio test and profile likelihood intervals for `p` at every candidate `k` of the four applications (`profile_intervals.csv`); parametric bootstrap *p*-values of Example 2, B = 100,000 (`bootstrap_example2.csv`); effect of the random set of candidates in the same samples, Section 3 (`random_candidates_by_k.csv`, `random_candidates_by_delta.csv`). |
 | `profile_plots.R` | Figures 5(a), 8(a), 10(a) | Profile log-likelihood at each candidate `k` (points only; the filled point marks k̂). |
 | `fig11a_kMNBinomialness_DMFT.R` | Figure 11(a) | Negative binomialness and k-MNBinomialness plots for the NB, 0-MNB and 1-MNB fits. |
@@ -143,7 +144,7 @@ Other results of the runs used in the revised paper:
 (`example4_kMP_fertility.csv`, `example4_sensitivity.csv`) and figures
 (`Fig_*Fertility.eps`) of Example 4; `profile_intervals.csv`,
 `bootstrap_example2.csv`, `random_candidates_by_k.csv` and
-`random_candidates_by_delta.csv`; and `additional_kMG_*.csv` (additional
+`random_candidates_by_delta.csv`; `goodness_of_fit.csv`; and `additional_kMG_*.csv` (additional
 simulation, geometric baseline). The other files are created by the scripts.
 
 ## Data
