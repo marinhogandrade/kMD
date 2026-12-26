@@ -1,6 +1,6 @@
 ###############################################################################
 ## Example 2 (Section 5.2): k-modified geometric (k-MG) distribution.
-## Number of consecutive days with negative daily gross return of USD/BRL until
+## Number of consecutive days with negative daily net return of USD/BRL until
 ## the next day with positive return, 02/01/2019 - 27/03/2020 (Investing.com).
 ##
 ## Data: USD_BRL_investing_2019-01-02_2020-03-31.csv (daily closing values,
@@ -8,7 +8,7 @@
 ## Rules: R(%) = (close_t / close_{t-1} - 1) * 100; days with R = 0 are excluded;
 ##        the series ends with a positive return, so no run is censored.
 ## Output: Table 10 (frequencies), Table 11 (fits), Markov reading, runs test,
-##         robustness without the March 2020 shock, Figures 7-9 (EPS).
+##         Figures 7-9 (EPS).
 ## Base R only.
 ###############################################################################
 
@@ -91,7 +91,7 @@ k_hat <- j[which.max(sapply(fits, `[[`, "lp"))]; fh <- fits[[which(j == k_hat)]]
 cat("k_hat =", k_hat, "\n")
 
 ## ---------------------------------------------------------------------------
-## 3. Markov reading and runs test (Comment 5.2) and robustness (Comment 5.4)
+## 3. Markov reading and runs test
 ## ---------------------------------------------------------------------------
 markov <- function(s) {
   cr <- corridas(s); y <- cr$y; nr <- length(y); S <- sum(y)
@@ -106,10 +106,6 @@ markov <- function(s) {
     runs = Rr, E_runs = ER, z_runs = zr, p_runs = 2 * pnorm(-abs(zr)))
 }
 cat("\nMarkov reading and runs test, whole period:\n"); print(round(markov(sinal), 4))
-for (fim in c("2019-12-31", "2020-02-28")) {
-  s <- R[R != 0 & dias_R <= as.Date(fim)] > 0
-  cat("\nUp to", fim, ":\n"); print(round(markov(s), 4))
-}
 
 ## ---------------------------------------------------------------------------
 ## 4. Figures 9-11

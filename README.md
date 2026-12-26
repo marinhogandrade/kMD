@@ -62,7 +62,7 @@ line by line.
 | Script | Paper | Contents |
 |---|---|---|
 | `example1_kMP_UTI.R` | Section 5.1, Tables 8–9 | k-MP fits for every candidate `k`, Wald and Bonferroni-adjusted intervals for `p`, Ed, KL and SKL. |
-| `example2_kMG_USDBRL.R` | Section 5.2, Tables 10–11, Figures 7–9 | Builds the runs from the raw USD/BRL series, k-MG fits, Markov-chain reading of the 0-MG distribution, Wald–Wolfowitz runs test and sub-periods before the COVID-19 crisis. |
+| `example2_kMG_USDBRL.R` | Section 5.2, Tables 10–11, Figures 7–9 | Builds the runs from the raw USD/BRL series, k-MG fits, Markov-chain reading of the 0-MG distribution and Wald–Wolfowitz runs test. The separate sub-periods are in `example2_subperiods.R`. |
 | `example2_zero_returns.R` | Section 5.2 | Sensitivity of Example 2 to the treatment of the seven days with zero return: adjusted likelihood ratio test and bootstrap *p*-values (`example2_zero_returns.csv`), and all 128 assignments of these days to negative or positive returns (`example2_zero_returns_all.csv`). |
 | `example2_subperiods.R` | Section 5.2 | Transition probabilities of the signs of the returns in three separate sub-periods (`example2_subperiods.csv`) and likelihood ratio tests of their equality (`example2_homogeneity.csv`). |
 | `example3_kMNB_DMFT.R` | Section 5.3, Tables 12–13 | k-MNB fits for the 18 observed values, Bonferroni-adjusted intervals and likelihood ratio test against the negative binomial distribution. |
