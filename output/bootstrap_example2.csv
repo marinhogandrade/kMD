@@ -1,0 +1,7 @@
+"quantity","value","mc_se","B"
+"Lambda(k_hat)",7.02659546550416,NA,NA
+"Bonferroni-adjusted p-value",0.0481847323278244,NA,NA
+"bootstrap p-value, max Lambda(k)",0.0621093789062109,0.000763228694154613,100000
+"bootstrap p-value, adjusted p-value",0.0534394656053439,0.000711222111025516,100000
+"bootstrap p-value, candidates fixed at 0-5",0.035969640303597,0.000588861828275758,100000
+"rejection rate of the adjusted test at 5%",0.05531,0.000722847175411234,100000

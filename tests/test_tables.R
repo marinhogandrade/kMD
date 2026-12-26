@@ -4,7 +4,7 @@
 ##
 ## Refits every candidate k for the four applications and checks the
 ## profile log-likelihoods, ML estimates (mu, phi, p), Bonferroni-adjusted
-## intervals for p, and AIC against the values printed in Tables 9, 11, 13 and 15.
+## profile likelihood intervals for p, and AIC against the values printed in Tables 9, 11, 13 and 15.
 ## Base R only (tested with R 4.5). Run from the repository root:   Rscript tests/test_tables.R
 ## The script stops with an error if any value differs from the table by more
 ## than the rounding tolerance (half a unit in the last printed digit).
@@ -43,6 +43,8 @@ fit_kmd <- function(j, nj, k, dens, start, lower_bound = NULL) {
   lp <- (if (nk > 0) nk * log(1 - om) else 0) + (n - nk) * log(om) - val
   list(k = k, lp = lp, theta = th, se = sqrt(diag(V)), p = p, se_p = sqrt(var_p), pmax = 1 / (1 - pk))
 }
+source("R/profile_interval.R")
+
 fit_base <- function(j, nj, dens, start) {
   nll <- function(par) -sum(nj * log(dens(j, exp(par))))
   if (length(start) == 1) { o <- optimize(nll, c(log(start) - 8, log(start) + 5), tol = 1e-12); ll <- -o$objective
@@ -59,7 +61,7 @@ check <- function(label, got, want, digits) {
 }
 
 run_example <- function(name, j, nj, dens, start, nparam, tab) {
-  n <- sum(nj); delta <- length(j); zB <- qnorm(1 - 0.05 / (2 * delta))
+  n <- sum(nj); delta <- length(j)
   l0 <- fit_base(j, nj, dens, start)
   check(paste(name, "baseline log-likelihood"), l0, tab$l0, 2)
   for (r in seq_len(nrow(tab$rows))) {
@@ -69,8 +71,9 @@ run_example <- function(name, j, nj, dens, start, nparam, tab) {
     check(paste(lab, "mu"), f$theta[1], tab$rows$mu[r], 2)
     if (nparam == 2) check(paste(lab, "phi"), f$theta[2], tab$rows$phi[r], 2)
     check(paste(lab, "p"), f$p, tab$rows$p[r], 2)
-    check(paste(lab, "Bonferroni lower"), max(0, f$p - zB * f$se_p), tab$rows$pB_lo[r], 2)
-    check(paste(lab, "Bonferroni upper"), min(f$pmax, f$p + zB * f$se_p), tab$rows$pB_up[r], 2)
+    ci <- profile_ci(j, nj, k, dens, start, qchisq(1 - 0.05 / delta, 1))
+    check(paste(lab, "profile interval, lower"), ci$lower, tab$rows$pB_lo[r], 2)
+    check(paste(lab, "profile interval, upper"), ci$upper, tab$rows$pB_up[r], 2)
     check(paste(lab, "AIC"), -2 * f$lp + 2 * (nparam + 1), tab$rows$AIC[r], 2)
     check(paste(lab, "BIC"), -2 * f$lp + (nparam + 1) * log(n), tab$rows$BIC[r], 2)
   }
@@ -84,7 +87,7 @@ run_example("Example 1 (k-MP, Table 9)", 0:3, c(81, 9, 7, 1),
   dens = function(y, th) dpois(y, th[1]), start = 0.3, nparam = 1,
   tab = list(l0 = -67.14, rows = data.frame(
     k = 0:3, lp = c(-61.02, -60.09, -62.54, -66.36), mu = c(0.92, 0.41, 0.15, 0.24),
-    p = c(0.29, 1.25, 0.94, 0.99), pB_lo = c(0.08, 1.09, 0.87, 0.97), pB_up = c(0.50, 1.38, 1.00, 1.00),
+    p = c(0.29, 1.25, 0.94, 0.99), pB_lo = c(0.14, 1.09, 0.85, 0.94), pB_up = c(0.66, 1.39, 0.99, 1.00),
     AIC = c(126.04, 124.18, 129.08, 136.72), BIC = c(131.21, 129.35, 134.25, 141.89))))
 
 ## ---------------------------------------------------------------------------
@@ -104,7 +107,7 @@ run_example("Example 2 (k-MG, Table 11)", j2, nj2,
   tab = list(l0 = -217.50, rows = data.frame(
     k = 0:5, lp = c(-213.99, -215.68, -215.80, -216.21, -215.50, -216.49),
     mu = c(0.62, 0.85, 0.80, 0.93, 0.93, 0.81), p = c(1.39, 0.91, 0.94, 1.03, 1.02, 0.99),
-    pB_lo = c(0.92, 0.79, 0.86, 0.99, 1.00, 0.95), pB_up = c(1.85, 1.04, 1.03, 1.06, 1.03, 1.01),
+    pB_lo = c(1.00, 0.78, 0.85, 0.98, 0.99, 0.94), pB_up = c(1.98, 1.03, 1.02, 1.06, 1.04, 1.01),
     AIC = c(431.98, 435.36, 435.60, 436.42, 435.01, 436.98),
     BIC = c(438.24, 441.62, 441.86, 442.68, 441.27, 443.24))))
 
@@ -116,7 +119,7 @@ run_example("Example 3 (k-MNB, Table 13)", dm$y, dm$f,
   dens = function(y, th) dnbinom(y, size = th[2], mu = th[1]), start = c(1.6, 0.3), nparam = 2,
   tab = list(l0 = -1646.62, rows = data.frame(
     k = c(0, 1, 4), lp = c(-1581.77, -1599.25, -1625.48), mu = c(3.93, 1.53, 1.49),
-    phi = c(3.31, 0.37, 0.22), p = c(0.41, 1.13, 0.96), pB_lo = c(0.35, 1.10, 0.93),
+    phi = c(3.31, 0.37, 0.22), p = c(0.41, 1.13, 0.96), pB_lo = c(0.36, 1.09, 0.93),
     pB_up = c(0.46, 1.17, 0.98), AIC = c(3169.54, 3204.49, 3256.96),
     BIC = c(3184.40, 3219.35, 3271.81))))
 
@@ -129,7 +132,7 @@ run_example("Example 4 (k-MP, Table 15)", fe$y, fe$f,
   tab = list(l0 = -2186.78, rows = data.frame(
     k = 0:11, lp = c(-2176.48, -2183.17, -2137.99, -2184.30, -2180.71, -2178.14, -2186.76, -2186.78, -2183.72, -2184.93, -2181.18, -2184.52),
     mu = c(2.28, 2.32, 2.47, 2.40, 2.44, 2.46, 2.38, 2.38, 2.36, 2.37, 2.37, 2.38), p = c(1.05, 1.05, 0.82, 1.03, 1.04, 1.03, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00),
-    pB_lo = c(1.02, 1.00, 0.77, 0.99, 1.01, 1.01, 0.99, 0.99, 0.99, 0.99, 0.99, 1.00),
+    pB_lo = c(1.02, 1.00, 0.77, 0.99, 1.01, 1.01, 0.98, 0.99, 0.99, 0.99, 0.99, 0.99),
     pB_up = c(1.07, 1.09, 0.88, 1.07, 1.07, 1.05, 1.01, 1.01, 1.00, 1.00, 1.00, 1.00),
     AIC = c(4356.96, 4370.33, 4279.97, 4372.60, 4365.41, 4360.29, 4377.53, 4377.55, 4371.43, 4373.86, 4366.37, 4373.04),
     BIC = c(4367.21, 4380.58, 4290.22, 4382.85, 4375.66, 4370.54, 4387.78, 4387.80, 4381.68, 4384.11, 4376.62, 4383.29))))

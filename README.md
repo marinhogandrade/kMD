@@ -44,6 +44,7 @@ output/        results of the runs used in the revised paper
 | File | Contents |
 |---|---|
 | `kmd_poisson.R` | p.m.f. and random generation of the k-modified Poisson (k-MP) distribution, log-likelihood, score and observed information, ML fit for a fixed `k` (closed-form ω, numerical μ), profile log-likelihood in `k`, measures Ed, KL and SKL (Section 3). |
+| `profile_interval.R` | Profile likelihood interval for `p` at a given `k`, for any baseline p.m.f. (Section 3). |
 | `kmd_negbin.R` | The same for the k-modified negative binomial (k-MNB) distribution, `dnbinom(y, size = phi, mu = mu)` (Appendix C). |
 
 The scripts load only the function definitions of these files. The examples at
@@ -64,6 +65,7 @@ line by line.
 | `example2_kMG_USDBRL.R` | Section 5.2, Tables 10–11, Figures 7–9 | Builds the runs from the raw USD/BRL series, k-MG fits, Markov-chain reading of the 0-MG distribution, Wald–Wolfowitz runs test and sub-periods before the COVID-19 crisis. |
 | `example3_kMNB_DMFT.R` | Section 5.3, Tables 12–13 | k-MNB fits for the 18 observed values, Bonferroni-adjusted intervals and likelihood ratio test against the negative binomial distribution. |
 | `example4_kMP_fertility.R` | Section 5.4, Tables 14–16, Figures 12–13 | k-MP fits for the 12 observed values, other baselines (negative binomial, Conway–Maxwell–Poisson, gamma count), subgroups by age and nationality, second point of modification, goodness of fit and figures. |
+| `profile_intervals_bootstrap.R` | Section 3; Tables 9, 11, 13 and 15, column “Bonferroni LR CI”; Section 5.2 | Bonferroni-adjusted likelihood ratio test and profile likelihood intervals for `p` at every candidate `k` of the four applications (`profile_intervals.csv`); parametric bootstrap *p*-values of Example 2, B = 100,000 (`bootstrap_example2.csv`). |
 | `profile_plots.R` | Figures 5(a), 8(a), 10(a) | Profile log-likelihood at each candidate `k` (points only; the filled point marks k̂). |
 | `fig11a_kMNBinomialness_DMFT.R` | Figure 11(a) | Negative binomialness and k-MNBinomialness plots for the NB, 0-MNB and 1-MNB fits. |
 | `alternative_models.R` | Sections 3.1 and 5 | Relative likelihoods R(k), Akaike weights and likelihood sets {k : R(k) ≥ 1/8}; Vuong tests of the 1-MP, 0-MP and negative binomial fits (Example 1); model modified at zero and at a second point k₂ with the Bonferroni adjustment, and the design effect that would remove the significance (Example 3). |
@@ -109,7 +111,7 @@ was replaced.
 
 `tests/test_tables.R` refits the candidate values of `k` in the four applications and
 checks the profile log-likelihoods, the estimates of μ, φ and `p`, the
-Bonferroni-adjusted intervals for `p`, and the AIC and BIC against the values
+Bonferroni-adjusted profile likelihood intervals for `p`, and the AIC and BIC against the values
 printed in Tables 9, 11, 13 and 15. It stops with an error if any value differs from
 the table by more than its rounding.
 
@@ -119,7 +121,8 @@ Results of the runs used in the revised paper: `study2_lrb.csv`,
 `study2_kMNB_all_samples.csv`, `study3_power_kMP.csv`, `study4_power_kMNB.csv`,
 `study4_unobserved_k.csv` and `relative_likelihood_k.csv`; and the tables
 (`example4_kMP_fertility.csv`, `example4_sensitivity.csv`) and figures
-(`Fig_*Fertility.eps`) of Example 4. The other files are created by the scripts.
+(`Fig_*Fertility.eps`) of Example 4; and `profile_intervals.csv` and
+`bootstrap_example2.csv`. The other files are created by the scripts.
 
 ## Data
 
